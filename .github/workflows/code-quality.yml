@@ -23,7 +23,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up backend environment
-        uses: maykinmedia/setup-django-backend@4a6c5facc65bb1dd510cf06be20871db11a156b3 # v1.4.2
+        uses: maykinmedia/setup-django-backend@de45f894bd82c649e07f8343abe4f2afdd89a111 # v1.4.3
         with:
           python-version: "3.12"
           setup-node: "no"
@@ -45,7 +45,7 @@ jobs:
           persist-credentials: false
 
       - name: Run zizmor 🌈
-        uses: zizmorcore/zizmor-action@45d7276c9ca790aabd705e31ca99c6185c3e76dd # v0.8.1
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
 
   migrations:
     name: Check for model changes not present in migrations
@@ -68,7 +68,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Set up backend environment
-        uses: maykinmedia/setup-django-backend@4a6c5facc65bb1dd510cf06be20871db11a156b3 # v1.4.2
+        uses: maykinmedia/setup-django-backend@de45f894bd82c649e07f8343abe4f2afdd89a111 # v1.4.3
         with:
           python-version: "3.12"
           setup-node: "no"
