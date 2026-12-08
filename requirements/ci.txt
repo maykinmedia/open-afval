@@ -64,7 +64,7 @@ boltons==25.0.0
     #   -r requirements/base.txt
     #   face
     #   glom
-bracex==2.6
+bracex==3.2.4
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
@@ -149,7 +149,7 @@ cryptography==50.0.0
     #   pyopenssl
     #   secretstorage
     #   webauthn
-distlib==0.4.0
+distlib==0.4.4
     # via virtualenv
 django==5.2.17
     # via
@@ -393,7 +393,7 @@ factory-boy==3.3.2
     #   open-api-framework
 faker==38.2.0
     # via factory-boy
-filelock==3.32.2
+filelock==4.2.1
     # via
     #   python-discovery
     #   tox
@@ -451,11 +451,6 @@ imagesize==1.4.1
     #   -c requirements/base.txt
     #   -r requirements/base.txt
     #   sphinx
-importlib-metadata==8.7.0
-    # via
-    #   -c requirements/base.txt
-    #   -r requirements/base.txt
-    #   opentelemetry-api
 inflection==0.5.1
     # via
     #   -c requirements/base.txt
@@ -579,10 +574,11 @@ open-api-framework==0.13.2
     #   -c requirements/base.txt
     #   -r requirements/base.txt
     #   -r requirements/test-tools.in
-opentelemetry-api==1.39.1
+opentelemetry-api==1.45.2
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
+    #   opentelemetry-exporter-http-transport
     #   opentelemetry-exporter-otlp-proto-grpc
     #   opentelemetry-exporter-otlp-proto-http
     #   opentelemetry-instrumentation
@@ -590,60 +586,72 @@ opentelemetry-api==1.39.1
     #   opentelemetry-instrumentation-wsgi
     #   opentelemetry-sdk
     #   opentelemetry-semantic-conventions
-opentelemetry-exporter-otlp==1.39.1
+opentelemetry-exporter-http-transport==0.66b2
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
-opentelemetry-exporter-otlp-proto-common==1.39.1
+    #   opentelemetry-exporter-otlp-proto-http
+opentelemetry-exporter-otlp==1.45.2
+    # via
+    #   -c requirements/base.txt
+    #   -r requirements/base.txt
+opentelemetry-exporter-otlp-common==0.66b2
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
     #   opentelemetry-exporter-otlp-proto-grpc
     #   opentelemetry-exporter-otlp-proto-http
-opentelemetry-exporter-otlp-proto-grpc==1.39.1
+opentelemetry-exporter-otlp-proto-common==1.45.2
+    # via
+    #   -c requirements/base.txt
+    #   -r requirements/base.txt
+    #   opentelemetry-exporter-otlp-proto-grpc
+    #   opentelemetry-exporter-otlp-proto-http
+opentelemetry-exporter-otlp-proto-grpc==1.45.2
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
     #   opentelemetry-exporter-otlp
-opentelemetry-exporter-otlp-proto-http==1.39.1
+opentelemetry-exporter-otlp-proto-http==1.45.2
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
     #   opentelemetry-exporter-otlp
-opentelemetry-instrumentation==0.60b1
+opentelemetry-instrumentation==0.66b2
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
     #   opentelemetry-instrumentation-django
     #   opentelemetry-instrumentation-wsgi
-opentelemetry-instrumentation-django==0.60b1
+opentelemetry-instrumentation-django==0.66b2
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
-opentelemetry-instrumentation-wsgi==0.60b1
+opentelemetry-instrumentation-wsgi==0.66b2
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
     #   opentelemetry-instrumentation-django
-opentelemetry-proto==1.39.1
+opentelemetry-proto==1.45.2
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
     #   opentelemetry-exporter-otlp-proto-common
     #   opentelemetry-exporter-otlp-proto-grpc
     #   opentelemetry-exporter-otlp-proto-http
-opentelemetry-resource-detector-containerid==0.60b1
+opentelemetry-resource-detector-containerid==0.67b1
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
-opentelemetry-sdk==1.39.1
+opentelemetry-sdk==1.45.2
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
+    #   opentelemetry-exporter-otlp-common
     #   opentelemetry-exporter-otlp-proto-grpc
     #   opentelemetry-exporter-otlp-proto-http
     #   opentelemetry-resource-detector-containerid
-opentelemetry-semantic-conventions==0.60b1
+opentelemetry-semantic-conventions==0.66b2
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
@@ -651,7 +659,7 @@ opentelemetry-semantic-conventions==0.60b1
     #   opentelemetry-instrumentation-django
     #   opentelemetry-instrumentation-wsgi
     #   opentelemetry-sdk
-opentelemetry-util-http==0.60b1
+opentelemetry-util-http==0.66b2
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
@@ -667,7 +675,7 @@ oyaml==1.0
     #   -c requirements/base.txt
     #   -r requirements/base.txt
     #   commonground-api-common
-packaging==25.0
+packaging==26.4
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
@@ -799,7 +807,7 @@ python-decouple==3.8
     #   -c requirements/base.txt
     #   -r requirements/base.txt
     #   open-api-framework
-python-discovery==1.6.0
+python-discovery==1.9.10
     # via virtualenv
 python-dotenv==1.2.2
     # via
@@ -861,6 +869,7 @@ requests==2.34.2
     #   id
     #   mozilla-django-oidc
     #   open-api-framework
+    #   opentelemetry-exporter-http-transport
     #   opentelemetry-exporter-otlp-proto-http
     #   requests-toolbelt
     #   sphinx
@@ -939,7 +948,7 @@ snowballstemmer==3.0.1
     #   -c requirements/base.txt
     #   -r requirements/base.txt
     #   sphinx
-soupsieve==2.9
+soupsieve==4.0
     # via beautifulsoup4
 sphinx==9.0.4
     # via
@@ -1061,11 +1070,11 @@ vine==5.1.0
     #   amqp
     #   celery
     #   kombu
-virtualenv==21.14.5
+virtualenv==21.14.7
     # via tox
 waitress==3.0.2
     # via webtest
-wcmatch==10.1
+wcmatch==11.2
     # via
     #   -c requirements/base.txt
     #   -r requirements/base.txt
@@ -1096,8 +1105,3 @@ zgw-consumers==1.1.1
     #   -r requirements/base.txt
     #   commonground-api-common
     #   notifications-api-common
-zipp==3.23.0
-    # via
-    #   -c requirements/base.txt
-    #   -r requirements/base.txt
-    #   importlib-metadata
