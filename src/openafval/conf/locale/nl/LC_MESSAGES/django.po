@@ -144,3 +144,22 @@ msgstr "Ongeldig mobiel telefoonnumer."
 #: foobar/utils/validators.py:50
 msgid "Invalid postal code."
 msgstr "Ongeldige postcode."
+
+#: openafval/afval/api/views.py:64 openafval/afval/api/views.py:72
+msgid "Klant not found"
+msgstr "Klant niet gevonden"
+
+#: openafval/afval/api/views.py:82 openafval/afval/api/views.py:84
+msgid "Enter a valid date in YYYY-MM-DD format."
+msgstr "Voer een geldige datum in, in het formaat JJJJ-MM-DD."
+
+#: openafval/afval/api/views.py:100
+msgid "Internal error building afval profiel. Please contact support."
+msgstr ""
+"Interne fout bij het opbouwen van het afvalprofiel. Neem contact op met "
+"support."
+
+# Generic title/detail of DRF's ValidationError, used in 400 responses by the
+# vng_api_common exception handler. DRF itself has no Dutch translation for it.
+msgid "Invalid input."
+msgstr "Ongeldige invoer."

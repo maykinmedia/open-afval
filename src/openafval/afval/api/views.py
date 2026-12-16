@@ -97,7 +97,7 @@ class AfvalProfielAPIView(views.APIView):
         except (KeyError, AttributeError, TypeError) as exc:
             logger.exception("Serialization for afval profiel failed")
             raise APIException(
-                "Internal error building afval profiel. Please contact support."
+                _("Internal error building afval profiel. Please contact support.")
             ) from exc
 
         return Response(serializer.data)

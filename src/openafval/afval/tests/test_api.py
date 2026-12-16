@@ -30,7 +30,7 @@ class AfvalProfielAPITest(TokenAuthMixin, APITestCase):
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
         data = response.json()
         self.assertEqual(data["code"], "klant_not_found")
-        self.assertEqual(data["detail"], "Klant not found")
+        self.assertEqual(data["detail"], "Klant niet gevonden")
         self.assertEqual(data["status"], 404)
         self.assertTrue(data["type"].endswith("/ref/fouten/NotFound/"))
 
