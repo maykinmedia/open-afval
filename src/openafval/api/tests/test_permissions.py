@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import include, path
 
 from rest_framework import status, views
 from rest_framework.response import Response
@@ -36,6 +36,8 @@ class TestAutorizationAndPermissionView(views.APIView):
 class ApiTokenAuthorizationAndPermissionTests(URLPatternsTestCase, APITestCase):
     urlpatterns = [
         path("whatever", TestAutorizationAndPermissionView.as_view()),
+        # Needed by the vng_api_common exception handler to build the error `type` URL
+        path("ref/", include("vng_api_common.urls")),
     ]
 
     @classmethod

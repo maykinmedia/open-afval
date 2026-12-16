@@ -18,7 +18,6 @@ INSTALLED_APPS = INSTALLED_APPS + [
     "hijack",
     "hijack.contrib.admin",
     "maykin_common",
-    "vng_api_common",
     # Project applications.
     "openafval.accounts",
     "openafval.api",
@@ -30,7 +29,6 @@ INSTALLED_APPS = INSTALLED_APPS + [
 INSTALLED_APPS.remove("django_markup")
 INSTALLED_APPS.remove("csp")
 INSTALLED_APPS.remove("corsheaders")
-INSTALLED_APPS.remove("vng_api_common")
 INSTALLED_APPS.remove("notifications_api_common")
 
 # Disable migrations for third-party apps to prevent auto-generated migrations
@@ -232,7 +230,7 @@ REST_FRAMEWORK = {
     "VERSION_PARAM": "version",
     #
     # # Exception handling
-    "EXCEPTION_HANDLER": "rest_framework.views.exception_handler",
+    "EXCEPTION_HANDLER": "vng_api_common.views.exception_handler",
     "TEST_REQUEST_DEFAULT_FORMAT": "json",
     "COERCE_DECIMAL_TO_STRING": False,
 }

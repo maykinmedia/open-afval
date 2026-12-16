@@ -28,6 +28,11 @@ class AfvalProfielAPITest(TokenAuthMixin, APITestCase):
     def test_klant_not_found(self):
         response = self.client.get(reverse("api:afval-profiel", kwargs={"bsn": "999999999"}))
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+        data = response.json()
+        self.assertEqual(data["code"], "klant_not_found")
+        self.assertEqual(data["detail"], "Klant not found")
+        self.assertEqual(data["status"], 404)
+        self.assertTrue(data["type"].endswith("/ref/fouten/NotFound/"))
 
     def test_klant_with_no_ledigingen(self):
         klant = KlantFactory.create(bsn="123456789", naam="Jan Jansen")
@@ -636,15 +641,19 @@ class AfvalProfielFilterValidationTest(TokenAuthMixin, APITestCase):
         self.klant = KlantFactory.create(bsn="123456789")
         self.url = reverse("api:afval-profiel", kwargs={"bsn": "123456789"})
 
+    @staticmethod
+    def _invalid_param_names(response) -> list[str]:
+        return [param["name"] for param in response.json()["invalidParams"]]
+
     def test_invalid_startdatum_returns_400(self):
         response = self.client.get(self.url, {"startdatum": "notadate"})
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("startdatum", response.json())
+        self.assertEqual(self._invalid_param_names(response), ["startdatum"])
 
     def test_invalid_einddatum_returns_400(self):
         response = self.client.get(self.url, {"einddatum": "32-13-2026"})
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        self.assertIn("einddatum", response.json())
+        self.assertEqual(self._invalid_param_names(response), ["einddatum"])
 
     def test_unknown_afval_type_is_accepted(self):
         response = self.client.get(self.url, {"afval-type": "plastic"})
@@ -653,9 +662,7 @@ class AfvalProfielFilterValidationTest(TokenAuthMixin, APITestCase):
     def test_multiple_invalid_params_all_reported(self):
         response = self.client.get(self.url, {"startdatum": "bad", "einddatum": "alsobad"})
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
-        data = response.json()
-        self.assertIn("startdatum", data)
-        self.assertIn("einddatum", data)
+        self.assertEqual(self._invalid_param_names(response), ["startdatum", "einddatum"])
 
     def test_valid_params_accepted(self):
         response = self.client.get(
