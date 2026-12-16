@@ -2,14 +2,14 @@ from __future__ import annotations
 
 import logging
 
-from django.shortcuts import get_object_or_404
 from django.utils.dateparse import parse_date
 from django.utils.translation import gettext_lazy as _
 
-from drf_spectacular.utils import OpenApiParameter, extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import views
-from rest_framework.exceptions import APIException, ValidationError
+from rest_framework.exceptions import APIException, NotFound, ValidationError
 from rest_framework.response import Response
+from vng_api_common.serializers import FoutSerializer, ValidatieFoutSerializer
 
 from openafval.afval.models import Klant
 
@@ -55,11 +55,22 @@ class AfvalProfielAPIView(views.APIView):
         ],
         responses={
             200: AfvalProfielSerializer,
-            404: None,
+            400: OpenApiResponse(
+                response=ValidatieFoutSerializer,
+                description=_("Invalid query parameters"),
+            ),
+            404: OpenApiResponse(
+                response=FoutSerializer,
+                description=_("Klant not found"),
+            ),
         },
     )
     def get(self, request, bsn: str, *args, **kwargs):
-        klant = get_object_or_404(Klant, bsn=bsn)
+        try:
+            klant = Klant.objects.get(bsn=bsn)
+        except Klant.DoesNotExist:
+            raise NotFound(_("Klant not found"), code="klant_not_found") from None
+
         params = request.GET
 
         startdatum = params.get("startdatum")

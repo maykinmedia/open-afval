@@ -29,6 +29,7 @@ urlpatterns = [
         name="password_reset_complete",
     ),
     path("api/", include("openafval.api.urls")),
+    path("ref/", include("vng_api_common.urls")),
     # Simply show the index template.
     path("", TemplateView.as_view(template_name="index.html"), name="root"),
     path("auth/oidc/", include("mozilla_django_oidc.urls")),
