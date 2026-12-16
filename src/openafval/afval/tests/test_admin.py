@@ -104,25 +104,36 @@ class KlantSearchTest(TestCase):
         self.superuser = UserFactory.create(superuser=True)
         self.client.force_login(self.superuser)
 
-    def test_search_by_bsn(self):
+    def test_search_by_bsn_finds_nothing(self):
         klant = KlantFactory.create()
-        other = KlantFactory.create()
 
         response = self.client.get(reverse("admin:afval_klant_changelist"), {"q": klant.bsn})
+
+        self.assertEqual(list(response.context["cl"].queryset), [])
+
+    def test_search_by_naam_fragment(self):
+        klant = KlantFactory.create(naam="Jan Jansen")
+        other = KlantFactory.create(naam="Piet Pietersen")
+
+        response = self.client.get(reverse("admin:afval_klant_changelist"), {"q": "jansen"})
 
         self.assertEqual(list(response.context["cl"].queryset), [klant])
         self.assertNotIn(other, response.context["cl"].queryset)
 
-    def test_search_by_bsn_does_not_display_bsn(self):
-        klant = KlantFactory.create(naam="Zoek Klant")
+    def test_search_with_naam_and_address_words(self):
+        klant = KlantFactory.create(naam="Jan Jansen")
+        loc = ContainerLocationFactory.create(adres="Kerkstraat 5 [1000AA AMSTERDAM]")
+        LedigingFactory.create(klant=klant, container_location=loc)
 
-        response = self.client.get(reverse("admin:afval_klant_changelist"), {"q": klant.bsn})
-
+        response = self.client.get(
+            reverse("admin:afval_klant_changelist"), {"q": "Jansen Kerkstraat"}
+        )
         self.assertEqual(list(response.context["cl"].queryset), [klant])
-        self.assertContains(response, "Zoek Klant")
-        self.assertNotContains(response, "column-bsn")
-        # The BSN is still echoed in the search box, so check the result rows only.
-        self.assertNotContains(response, f">{klant.bsn}<")
+
+        response = self.client.get(
+            reverse("admin:afval_klant_changelist"), {"q": "Jansen Dorpsstraat"}
+        )
+        self.assertEqual(list(response.context["cl"].queryset), [])
 
     def test_search_by_address_fragment(self):
         klant = KlantFactory.create()

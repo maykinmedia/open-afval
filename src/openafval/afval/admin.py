@@ -69,7 +69,7 @@ class KlantAdmin(ReadOnlyMixin, admin.ModelAdmin):
     list_display = ("id", "naam", "adressen", "containers")
     exclude = ("bsn",)
     search_fields = (
-        "bsn",
+        "naam",
         "ledigingen__container_location__adres",
         "ledigingen__container__public_container_id",
     )
@@ -91,7 +91,7 @@ class KlantAdmin(ReadOnlyMixin, admin.ModelAdmin):
                 Q(container_location__adres__icontains=bit)
                 | Q(container__public_container_id__icontains=bit)
             )
-            queryset = queryset.filter(Q(bsn__icontains=bit) | Q(Exists(matching_ledigingen)))
+            queryset = queryset.filter(Q(naam__icontains=bit) | Q(Exists(matching_ledigingen)))
 
         return queryset, False
 
