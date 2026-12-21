@@ -176,6 +176,15 @@ class KlantSearchTest(TestCase):
         self.assertEqual(list(response.context["cl"].queryset), [klant])
         self.assertNotIn(other, response.context["cl"].queryset)
 
+    def test_search_does_not_count_all_klanten(self):
+        KlantFactory.create(naam="Jan Jansen")
+        KlantFactory.create(naam="Piet Pietersen")
+
+        response = self.client.get(reverse("admin:afval_klant_changelist"), {"q": "jansen"})
+
+        self.assertEqual(response.context["cl"].result_count, 1)
+        self.assertIsNone(response.context["cl"].full_result_count)
+
     def test_search_word_matches_naam_and_address_of_different_klanten(self):
         by_naam = KlantFactory.create(naam="Kerkhof Bakkerij")
         by_adres = KlantFactory.create(naam="Piet Pietersen")
