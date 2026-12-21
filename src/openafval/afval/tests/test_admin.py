@@ -176,6 +176,30 @@ class KlantSearchTest(TestCase):
         self.assertEqual(list(response.context["cl"].queryset), [klant])
         self.assertNotIn(other, response.context["cl"].queryset)
 
+    def test_search_word_matches_naam_and_address_of_different_klanten(self):
+        by_naam = KlantFactory.create(naam="Kerkhof Bakkerij")
+        by_adres = KlantFactory.create(naam="Piet Pietersen")
+        other = KlantFactory.create(naam="Jan Jansen")
+        loc = ContainerLocationFactory.create(adres="Kerkstraat 5 [1000AA AMSTERDAM]")
+        LedigingFactory.create(klant=by_adres, container_location=loc)
+
+        response = self.client.get(reverse("admin:afval_klant_changelist"), {"q": "kerk"})
+
+        self.assertCountEqual(response.context["cl"].queryset, [by_naam, by_adres])
+        self.assertNotIn(other, response.context["cl"].queryset)
+
+    def test_klant_matching_on_naam_address_and_container_appears_once(self):
+        klant = KlantFactory.create(naam="Kerkhof Bakkerij")
+        loc = ContainerLocationFactory.create(adres="Kerkstraat 5 [1000AA AMSTERDAM]")
+        container = ContainerFactory.create(public_container_id="KERK-001")
+        LedigingFactory.create(klant=klant, container_location=loc, container=container)
+        LedigingFactory.create(klant=klant, container_location=loc, container=container)
+
+        response = self.client.get(reverse("admin:afval_klant_changelist"), {"q": "kerk"})
+
+        self.assertEqual(list(response.context["cl"].queryset), [klant])
+        self.assertEqual(response.context["cl"].result_count, 1)
+
     def test_klant_with_multiple_matching_ledigingen_appears_once(self):
         klant = KlantFactory.create()
         loc = ContainerLocationFactory.create(adres="Kerkstraat 5 [1000AA AMSTERDAM]")

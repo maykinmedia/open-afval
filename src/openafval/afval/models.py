@@ -7,11 +7,11 @@ from typing import TYPE_CHECKING, assert_never
 if TYPE_CHECKING:
     from .profiel import AfvalProfiel
 
-from django.contrib.postgres.indexes import GinIndex
+from django.contrib.postgres.indexes import GinIndex, OpClass
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import QuerySet, Sum
-from django.db.models.functions import TruncDate
+from django.db.models.functions import TruncDate, Upper
 from django.utils.translation import gettext_lazy as _
 
 from vng_api_common.fields import BSNField
@@ -47,10 +47,12 @@ class ContainerLocation(AfvalBaseModel):
     class Meta:  # pyright: ignore
         verbose_name = _("Locatie van een afval container")
         indexes = [
-            # Speeds up the admin's icontains search on adres (KlantAdmin.search_fields),
-            # which would otherwise scan through the millions of ledigingen it joins via.
+            # Speeds up the admin's icontains search on adres (KlantAdmin).
+            # Django compiles icontains to UPPER(col::text) LIKE UPPER(...), so
+            # the index must be on UPPER(adres) to be usable.
             GinIndex(
-                fields=["adres"], name="containerlocation_adres_trgm", opclasses=["gin_trgm_ops"]
+                OpClass(Upper("adres"), name="gin_trgm_ops"),
+                name="location_adres_upper_trgm",
             ),
         ]
 
@@ -74,6 +76,14 @@ class Klant(AfvalBaseModel):
     class Meta:  # pyright: ignore
         verbose_name = _("klant")
         verbose_name_plural = _("klanten")
+        indexes = [
+            # Speeds up the admin's icontains search on naam (KlantAdmin), same
+            # reasoning as ContainerLocation.adres.
+            GinIndex(
+                OpClass(Upper("naam"), name="gin_trgm_ops"),
+                name="klant_naam_upper_trgm",
+            ),
+        ]
         permissions = [
             ("view_afval_profiel", "Can view afval profiel"),
         ]
@@ -226,11 +236,10 @@ class Container(AfvalBaseModel):
         verbose_name_plural = _("containers")
         indexes = [
             # Speeds up the admin's icontains search on public_container_id
-            # (KlantAdmin.search_fields), same reasoning as ContainerLocation.adres.
+            # (KlantAdmin), same reasoning as ContainerLocation.adres.
             GinIndex(
-                fields=["public_container_id"],
-                name="container_public_id_trgm",
-                opclasses=["gin_trgm_ops"],
+                OpClass(Upper("public_container_id"), name="gin_trgm_ops"),
+                name="container_pid_upper_trgm",
             ),
         ]
 

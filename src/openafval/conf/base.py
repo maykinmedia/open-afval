@@ -13,6 +13,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 #
 
 INSTALLED_APPS = INSTALLED_APPS + [
+    # Needed for OpClass() in index expressions (trigram indexes on UPPER(...)).
+    "django.contrib.postgres",
     # External applications.
     "capture_tag",
     "hijack",

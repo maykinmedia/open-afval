@@ -7,7 +7,7 @@ from django import forms
 from django.contrib import admin, messages
 from django.contrib.postgres.expressions import ArraySubquery
 from django.core.exceptions import PermissionDenied
-from django.db.models import CharField, Exists, Min, OuterRef, Q, Value
+from django.db.models import CharField, Min, OuterRef, Value
 from django.db.models.functions import Concat
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -80,18 +80,27 @@ class KlantAdmin(ReadOnlyMixin, admin.ModelAdmin):
         if not search_term:
             return super().get_search_results(request, queryset, search_term)
 
-        # Filtering "ledigingen__..." directly on this (already-annotated,
-        # distinct()'d) queryset forces a DISTINCT + GROUP BY over the full
-        # join, so the trigram indexes never drive the query. EXISTS avoids
-        # that by correlating back to Klant without joining/fanning out.
+        # Each word must match naam, an adres or a container ID. Rather than
+        # `naam OR EXISTS(...)`, which Postgres can only evaluate by scanning
+        # every lediging, collect the matching klant IDs as a UNION of three
+        # queries that can each use their own trigram index.
         for bit in smart_split(search_term):
             if bit.startswith(('"', "'")) and bit[0] == bit[-1]:
                 bit = unescape_string_literal(bit)
-            matching_ledigingen = Lediging.objects.filter(klant=OuterRef("pk")).filter(
-                Q(container_location__adres__icontains=bit)
-                | Q(container__public_container_id__icontains=bit)
+            matching_klant_ids = (
+                Klant.objects.filter(naam__icontains=bit)
+                .order_by()
+                .values("pk")
+                .union(
+                    Lediging.objects.filter(container_location__adres__icontains=bit)
+                    .order_by()
+                    .values("klant_id"),
+                    Lediging.objects.filter(container__public_container_id__icontains=bit)
+                    .order_by()
+                    .values("klant_id"),
+                )
             )
-            queryset = queryset.filter(Q(naam__icontains=bit) | Q(Exists(matching_ledigingen)))
+            queryset = queryset.filter(pk__in=matching_klant_ids)
 
         return queryset, False
 
