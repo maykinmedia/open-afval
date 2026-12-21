@@ -68,6 +68,8 @@ class ContainerLocationAdmin(ReadOnlyMixin, admin.ModelAdmin):
 class KlantAdmin(ReadOnlyMixin, admin.ModelAdmin):
     list_display = ("id", "naam", "adressen", "containers")
     exclude = ("bsn",)
+    # Skip the extra unfiltered COUNT(*) over all klanten on every search.
+    show_full_result_count = False
     search_fields = (
         "naam",
         "ledigingen__container_location__adres",
