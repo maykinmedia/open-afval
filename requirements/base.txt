@@ -78,7 +78,7 @@ cryptography==50.0.0
     #   pyopenssl
     #   secretstorage
     #   webauthn
-django==5.2.17
+django==5.2.20
     # via
     #   -r requirements/base.in
     #   commonground-api-common
