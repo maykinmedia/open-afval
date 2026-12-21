@@ -77,6 +77,25 @@ class KlantChangelistTest(TestCase):
         self.assertEqual(admin.adressen(obj), "-")
         self.assertEqual(admin.containers(obj), "-")
 
+    def test_empty_adres_and_container_id_are_left_out(self):
+        klant = KlantFactory.create()
+        LedigingFactory.create(
+            klant=klant,
+            container_location=ContainerLocationFactory.create(adres=""),
+            container=ContainerFactory.create(public_container_id=""),
+        )
+        LedigingFactory.create(
+            klant=klant,
+            container_location=ContainerLocationFactory.create(adres="Straat 1 [1234AB AMSTERDAM]"),
+            container=ContainerFactory.create(public_container_id="CONT-A", afval_type="GFT"),
+        )
+
+        admin = KlantAdmin(Klant, None)
+        obj = admin.get_queryset(None).get(pk=klant.pk)
+
+        self.assertEqual(obj._adressen, ["Straat 1 [1234AB AMSTERDAM]"])
+        self.assertEqual(obj._container_labels, ["CONT-A\x1fGFT"])
+
     def test_changelist_query_count_is_independent_of_lediging_count(self):
         # Warm up permission/content-type caches so the first measured request
         # isn't skewed by one-time setup queries.

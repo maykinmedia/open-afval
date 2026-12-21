@@ -5,7 +5,7 @@ from datetime import date
 
 from django import forms
 from django.contrib import admin, messages
-from django.contrib.postgres.aggregates import ArrayAgg
+from django.contrib.postgres.expressions import ArraySubquery
 from django.core.exceptions import PermissionDenied
 from django.db.models import CharField, Exists, Min, OuterRef, Q, Value
 from django.db.models.functions import Concat
@@ -103,24 +103,29 @@ class KlantAdmin(ReadOnlyMixin, admin.ModelAdmin):
 
     def get_queryset(self, request: HttpRequest):
         qs = super().get_queryset(request)
-        # `__gt=""` (rather than `~Q(...="")`) excludes both NULL and empty
-        # values: a klant without ledigingen only has NULLs and Django compiles
-        # negated lookups to also match NULL rows.
+        # Correlated subqueries rather than ArrayAgg over a join: an aggregate
+        # makes the changelist (and its COUNT queries) join and GROUP BY every
+        # lediging of every matching klant before paginating, whereas a
+        # subquery in the SELECT list only runs for the rows on the page.
+        ledigingen = Lediging.objects.filter(klant=OuterRef("pk")).order_by()
         return qs.annotate(
-            _adressen=ArrayAgg(
-                "ledigingen__container_location__adres",
-                distinct=True,
-                filter=Q(ledigingen__container_location__adres__gt=""),
+            _adressen=ArraySubquery(
+                ledigingen.filter(container_location__adres__gt="")
+                .values("container_location__adres")
+                .distinct()
             ),
-            _container_labels=ArrayAgg(
-                Concat(
-                    "ledigingen__container__public_container_id",
-                    Value(CONTAINER_LABEL_SEPARATOR),
-                    "ledigingen__container__afval_type",
-                    output_field=CharField(),
-                ),
-                distinct=True,
-                filter=Q(ledigingen__container__public_container_id__gt=""),
+            _container_labels=ArraySubquery(
+                ledigingen.filter(container__public_container_id__gt="")
+                .annotate(
+                    label=Concat(
+                        "container__public_container_id",
+                        Value(CONTAINER_LABEL_SEPARATOR),
+                        "container__afval_type",
+                        output_field=CharField(),
+                    )
+                )
+                .values("label")
+                .distinct()
             ),
         )
 
