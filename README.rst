@@ -2,7 +2,7 @@
 openafval
 ==================
 
-:Version: 0.11.1
+:Version: 0.12.0
 :Source: https://bitbucket.org/maykinmedia/openafval
 :Keywords: ``<keywords>``
 :PythonVersion: 3.12

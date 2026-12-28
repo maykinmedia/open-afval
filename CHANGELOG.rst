@@ -1,3 +1,46 @@
+0.12.0 (2026-12-28)
+===================
+
+Breaking changes
+================
+
+* [:gh:`98`, :pr:`99`]: API error responses now use the VNG error format
+  (``type``, ``code``, ``title``, ``status``, ``detail``, ``instance``, plus
+  ``invalidParams`` for validation errors) instead of the default Django REST
+  framework format. API clients that parse the body of error responses must be
+  adapted.
+* [:gh:`94`, :pr:`100`]: Klanten can no longer be searched by BSN in the admin;
+  search by name instead.
+
+New features
+============
+
+* [:gh:`94`, :pr:`100`]: Make klanten searchable by name in the admin.
+* [:gh:`98`, :pr:`99`]: Return a descriptive error (code ``klant_not_found``)
+  when no klant exists for the given BSN, document the 400 and 404 responses in
+  the API specification, and add Dutch translations for the API error messages.
+
+Bug fixes
+=========
+
+* [:gh:`95`, :pr:`103`]: Speed up the klant changelist and search in the admin.
+  Includes a migration that replaces the trigram indexes on container ID and
+  address and adds one on the klant's name; the indexes are built concurrently,
+  without blocking writes.
+
+Maintenance
+===========
+
+* [:pr:`102`]: Upgrade Django to 5.2.20.
+* [:pr:`97`, :pr:`105`]: Bump Python (opentelemetry, packaging, soupsieve,
+  filelock, virtualenv, sqlparse, among others) and npm (cross-spawn, fast-uri,
+  follow-redirects, qs, serialize-javascript, websocket-driver, among others)
+  dependencies.
+* [:pr:`90`], [:pr:`91`], [:pr:`92`], [:pr:`93`], [:pr:`96`], [:pr:`101`]: Bump
+  GitHub Actions dependencies (codeql-action, zizmor-action, setup-python,
+  setup-django-backend) (Dependabot).
+
+
 0.11.1 (2026-10-26)
 ===================
 
